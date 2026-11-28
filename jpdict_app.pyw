@@ -12,7 +12,8 @@ Usage:   python jpdict_app.pyw  (Windows: pythonw or double-click)  |  --minimiz
          --selftest  (writes check/ log (+ window screenshots on Windows), exits; Windows: registers hotkeys while
          it runs: do not start junjisho at the same time)
          Linux only: --lookup-selection  (bind to a desktop keyboard shortcut: looks up the selected text),
-         --install-launcher  (app menu entry), --install-shortcut [KEY]  (GNOME keyboard shortcut, default Ctrl+Shift+D)
+         --install-launcher  (app menu entry), --install-gnome-extension  (popup at the mouse on GNOME Wayland),
+         --install-shortcut [KEY]  (GNOME keyboard shortcut, default Ctrl+Shift+D)
 """
 import time
 
@@ -1574,8 +1575,13 @@ def run_selftest():
     app.q.put(("tray", "settings", None))
     pump()
     check(app.page_settings.winfo_ismapped(), "tray Settings opens settings page")
+    app.geometry(f"{app.winfo_width()}x{app.px(480)}")     # small window: settings must scroll for the checks
+    pump(3)
     y0 = app.set_canvas.yview()[0]
-    app.cards[1].event_generate("<TouchpadScroll>", delta=65536 - 40, x=3, y=3)
+    if tk.TkVersion >= 9:                    # Tk 9: precision touchpad event
+        app.cards[1].event_generate("<TouchpadScroll>", delta=65536 - 40, x=3, y=3)
+    else:                                    # Tk 8.6 on X11: wheel = button 5
+        app.cards[1].event_generate("<Button-5>", x=3, y=3)
     app.update()
     y1 = app.set_canvas.yview()[0]
     app.cards[1].event_generate("<MouseWheel>", delta=-120, x=3, y=3)
@@ -1722,7 +1728,7 @@ def lookup_command():
 if __name__ == "__main__":
     if "--selftest" in sys.argv:
         sys.exit(run_selftest())
-    if not WIN and ("--install-launcher" in sys.argv or "--install-shortcut" in sys.argv):
+    if not WIN and any(a in sys.argv for a in ("--install-launcher", "--install-shortcut", "--install-gnome-extension")):
         import jpdict_linux_setup
         sys.exit(jpdict_linux_setup.main(sys.argv[1:], lookup_command()))
     if another_copy_runs():

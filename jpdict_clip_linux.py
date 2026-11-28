@@ -5,7 +5,8 @@ No global hotkey: a Tk app cannot grab keys on Wayland. The user binds a desktop
 the running app (jpdict_ipc). Same public names as jpdict_clip_win, so the app code stays the same.
 
 Inputs:  Tk root (tkinter default root) for clipboard + pointer; wl-paste / wl-copy (Wayland) or xclip / xsel
-         (X11) for the selection without a Tk root; xrandr for monitor rectangles (optional).
+         (X11) for the selection without a Tk root; xrandr + xprop for monitors and work area (optional);
+         GNOME extension junjisho-pointer for the mouse position on Wayland (optional).
 Outputs: read_selection(), get_text() / set_text(), cursor_pos(), work_area(), on_a_monitor(), monitors().
 Usage:   import jpdict_clip as clip  (dispatches here on Linux)
 """
@@ -99,8 +100,16 @@ def set_text(text):
     return False
 
 
+def _net_workarea():
+    """Desktop work area from the window manager (_NET_WORKAREA: screen minus docks / panels), or None."""
+    out = _run(["xprop", "-root", "_NET_WORKAREA"]) if shutil.which("xprop") else None
+    nums = [int(v) for v in re.findall(r"\d+", (out or "").partition("=")[2])[:4]]
+    return (nums[0], nums[1], nums[0] + nums[2], nums[1] + nums[3]) if len(nums) == 4 and nums[2] and nums[3] else None
+
+
 def monitors():
-    """List of (left, top, right, bottom) per monitor (xrandr; else the whole Tk screen). Cached 5 s."""
+    """List of (left, top, right, bottom) per monitor (xrandr; else the whole Tk screen), cut to the window
+    manager work area (no dock / panel). Cached 5 s."""
     global _mon_cache
     t, mons = _mon_cache
     if mons and time.monotonic() - t < 5:
@@ -108,6 +117,10 @@ def monitors():
     out = _run(["xrandr", "--listmonitors"]) if shutil.which("xrandr") else None
     mons = [(int(x), int(y), int(x) + int(w), int(y) + int(h))
             for w, h, x, y in _MON_RE.findall(out or "")]
+    wa = _net_workarea()
+    if wa and mons:
+        cut = [(max(l, wa[0]), max(t, wa[1]), min(r, wa[2]), min(b, wa[3])) for l, t, r, b in mons]
+        mons = [c if c[0] < c[2] and c[1] < c[3] else m for c, m in zip(cut, mons)]
     if not mons:
         root = _root()
         mons = [(0, 0, root.winfo_screenwidth(), root.winfo_screenheight())] if root else [(0, 0, 1920, 1080)]
@@ -115,10 +128,36 @@ def monitors():
     return mons
 
 
+SHELL_POINTER = ["gdbus", "call", "--session", "--dest", "org.gnome.Shell",
+                 "--object-path", "/org/joonjlabs/JunjishoPointer",
+                 "--method", "org.joonjlabs.JunjishoPointer.GetPointer"]
+_PTR_RE = re.compile(r"\((-?\d+), (-?\d+), (\d+), (\d+)\)")
+
+
+def shell_pointer():
+    """GNOME Shell pointer (logical coordinates) + stage size from the junjisho-pointer extension, or None."""
+    if not os.environ.get("WAYLAND_DISPLAY") or not shutil.which("gdbus"):
+        return None
+    m = _PTR_RE.search(_run(SHELL_POINTER, timeout=0.5) or "")
+    return tuple(int(v) for v in m.groups()) if m else None
+
+
+def logical_to_x11(x, y, stage_w, stage_h, screen_w, screen_h):
+    """XWayland (native scaling) uses 1 scale factor for all monitors: X11 = logical x (screen / stage)."""
+    if stage_w <= 0 or stage_h <= 0:
+        return x, y
+    sx, sy = screen_w / stage_w, screen_h / stage_h
+    s = sx if abs(sx - sy) <= 0.02 * sx else 1.0
+    return round(x * s), round(y * s)
+
+
 def cursor_pos():
-    """Mouse position from Tk. On Wayland, XWayland knows the pointer only over X11 windows: the value can be
-    the last position over a junjisho window. Unknown -> centre of the first monitor."""
+    """Mouse position in X11 (Tk) coordinates. Wayland: from GNOME Shell (extension junjisho-pointer), because
+    XWayland knows the pointer only over X11 windows. Else Tk; unknown -> centre of the first monitor."""
     root = _root()
+    ptr = shell_pointer()
+    if ptr is not None and root is not None:
+        return logical_to_x11(*ptr, root.winfo_screenwidth(), root.winfo_screenheight())
     if root is not None:
         x, y = root.winfo_pointerxy()
         if x >= 0 and y >= 0:
@@ -133,8 +172,8 @@ def _dist(m, x, y):
 
 
 def work_area(point=None):
-    """(left, top, right, bottom) of the monitor at point (default: cursor); nearest monitor if outside.
-    Panels (top bar, dock) are not subtracted: the window manager keeps windows clear of them."""
+    """(left, top, right, bottom) of the monitor at point (default: cursor), without docks / panels that the
+    window manager reports (_NET_WORKAREA, needs xprop); nearest monitor if outside."""
     x, y = point or cursor_pos()
     return min(monitors(), key=lambda m: _dist(m, x, y))
 
@@ -175,6 +214,8 @@ def selftest():
     out.append(f"clipboard round trip: {'OK' if ok else 'FAIL'}")
     if old is not None:
         set_text(old)
+    ptr = shell_pointer()
+    out.append(f"GNOME pointer extension: {'OK ' + str(ptr) if ptr else 'not available (Tk pointer used)'}")
     sel = read_selection()
     out.append(f"primary selection read: {'OK' if sel is not None else 'none / not available'}")
     return out

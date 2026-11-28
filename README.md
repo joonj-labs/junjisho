@@ -19,8 +19,7 @@ lookup time: all data is in a local SQLite database.
 | Start at sign-in | `Startup\junjisho.lnk` | `~/.config/autostart/junjisho.desktop` |
 | System theme | Windows app mode | GNOME colour scheme (or `GTK_THEME=…:dark`) |
 
-Tested on Windows 11 (Python 3.14) and Ubuntu GNOME on Wayland (Python 3.12 and 3.14, Tk 9.0).
-Tk 8.6 has a mouse-wheel fallback but is not tested.
+Tested on Windows 11 (Python 3.14, Tk 9.0) and Ubuntu 26.04 GNOME 50 on Wayland (system Python 3.14, Tk 8.6).
 
 ## Install
 
@@ -40,8 +39,13 @@ python jpdict_build.py     # makes data/dict.sqlite (about 210 MB, about 1 minut
 Linux packages (Debian / Ubuntu names):
 
 ```bash
-sudo apt install python3-tk fonts-noto-cjk wl-clipboard   # X11: xclip instead of wl-clipboard
+sudo apt install python3-tk python3-venv fonts-noto-cjk wl-clipboard x11-utils x11-xserver-utils
+# X11 session: xclip instead of wl-clipboard
 ```
+
+Use the system Python on Linux (`/usr/bin/python3`). Standalone Python builds (for example uv-managed or
+python-build-standalone) include a Tk without Xft: Tk then cannot use the installed fonts and shows no Japanese
+text.
 
 ## Run
 
@@ -59,6 +63,7 @@ GNOME can do it in one step:
 ```bash
 python jpdict_app.pyw --install-shortcut Ctrl+Shift+D  # GNOME custom shortcut "junjisho lookup"
 python jpdict_app.pyw --install-launcher              # app menu entry with the junjisho icon
+python jpdict_app.pyw --install-gnome-extension       # popup at the mouse on Wayland (log out + in once)
 ```
 
 Ubuntu uses Ctrl+Alt+D for "show desktop", so the Linux default is Ctrl+Shift+D. GNOME takes the key in all apps.
@@ -69,8 +74,9 @@ Settings > Lookup. If junjisho is not running, the command starts it without a w
 On Linux, the close button hides the window and junjisho keeps running, so the shortcut is fast (about 0.1 s).
 To open the window again, start junjisho again (app menu or `python jpdict_app.pyw`). Settings > Quit ends it.
 
-Known limit on Wayland: the app knows the mouse position only when the mouse was last over a junjisho window, so
-the popup can open at an old position. Use the side window (Settings > Hotkey result) if this is a problem.
+Popup position on Wayland: junjisho runs on XWayland, which knows the mouse only over X11 windows. The small GNOME
+Shell extension in `linux/gnome-extension/` gives junjisho the real mouse position. Without it (other desktops),
+the popup can open at an old position: use the side window (Settings > Hotkey result) instead.
 
 ## Use
 

@@ -3,6 +3,7 @@
 Inputs:  this Python (sys.executable) + jpdict_app.pyw path; GNOME gsettings for the shortcut.
 Outputs: ~/.local/share/applications/junjisho.desktop (--install-launcher),
          ~/.config/autostart/junjisho.desktop (Settings > Start, via write_desktop_entry),
+         GNOME extension junjisho-pointer (--install-gnome-extension; popup at the mouse on Wayland),
          GNOME custom keybinding 'junjisho lookup' (--install-shortcut [KEY], default Ctrl+Shift+D; Ubuntu uses Ctrl+Alt+D for show desktop).
 Usage:   python jpdict_app.pyw --install-launcher   |   python jpdict_app.pyw --install-shortcut Ctrl+Shift+D
 """
@@ -79,9 +80,38 @@ def install_gnome_shortcut(command, hotkey="Ctrl+Shift+D"):
     return binding
 
 
+EXT_UUID = "junjisho-pointer@joonj-labs"
+EXT_SRC = HERE / "linux" / "gnome-extension" / EXT_UUID
+
+
+def install_gnome_extension():
+    """Link the pointer extension into ~/.local/share/gnome-shell/extensions and add it to the enabled list.
+    GNOME on Wayland loads a new extension only after the next log in. Return the link path."""
+    base = pathlib.Path(os.environ.get("XDG_DATA_HOME") or pathlib.Path.home() / ".local" / "share")
+    link = base / "gnome-shell" / "extensions" / EXT_UUID
+    link.parent.mkdir(parents=True, exist_ok=True)
+    if link.is_symlink() or link.exists():
+        if link.resolve() != EXT_SRC.resolve():
+            raise OSError(f"{link} exists and is not this extension")
+    else:
+        link.symlink_to(EXT_SRC, target_is_directory=True)
+    cur = _gs("get", "org.gnome.shell", "enabled-extensions")
+    enabled = list(ast.literal_eval(cur.replace("@as ", "", 1)))
+    if EXT_UUID not in enabled:
+        _gs("set", "org.gnome.shell", "enabled-extensions", str(enabled + [EXT_UUID]))
+    return link
+
+
 def main(argv, command):
     if "--install-launcher" in argv:
         print(f"App menu entry: {install_launcher()}")
+    if "--install-gnome-extension" in argv:
+        try:
+            print(f"GNOME extension: {install_gnome_extension()}\n"
+                  "Log out and log in again: then the popup opens at the mouse.")
+        except (OSError, ValueError, SyntaxError) as ex:
+            print(f"The extension was not installed: {ex}")
+            return 1
     if "--install-shortcut" in argv:
         i = argv.index("--install-shortcut")
         key = argv[i + 1] if i + 1 < len(argv) and not argv[i + 1].startswith("--") else "Ctrl+Shift+D"

@@ -20,7 +20,8 @@ MeCab parser (fugashi + unidic-lite). Windows and Linux. No network at lookup ti
 | `jpdict_clip_linux.py` | Linux: PRIMARY selection, clipboard, monitors (xrandr), pointer (Tk). No global hotkey. |
 | `jpdict_tray.py` | Windows tray icon (Shell_NotifyIcon, ctypes) + second-start message to the running copy. |
 | `jpdict_ipc.py` | Linux single instance + `--lookup-selection` messages (Unix socket in `$XDG_RUNTIME_DIR`). |
-| `jpdict_linux_setup.py` | Linux `.desktop` files (app menu, autostart) + GNOME custom shortcut. |
+| `jpdict_linux_setup.py` | Linux `.desktop` files (app menu, autostart), GNOME custom shortcut, GNOME extension link. |
+| `linux/gnome-extension/junjisho-pointer@joonj-labs/` | GNOME Shell extension: D-Bus `GetPointer` (mouse position + stage size) for the popup on Wayland. |
 | `jpdict_icon.py` | Dev tool: render `assets/junjisho icon.svg` + UI icons to PNG / ICO (headless Chromium-type browser). |
 | `jpdict_appid.ps1` | Windows: write the taskbar app ID on `.lnk` files. |
 | `jpdict_bench.py`, `jpdict_verify_all.py` | Speed bench; all script checks → `check/verify_all_result.txt`. |
@@ -39,7 +40,8 @@ pip install -r requirements.txt
 python jpdict_fetch.py && python jpdict_build.py        # about 25 MB download, about 1 minute build
 ```
 
-Linux needs Tkinter (`python3-tk`), a CJK font (`fonts-noto-cjk`) and `wl-clipboard` (Wayland) or `xclip` (X11).
+Linux needs the system Python with Tkinter (`python3-tk`; standalone Python builds have Tk without Xft = no CJK
+fonts), a CJK font (`fonts-noto-cjk`), `wl-clipboard` (Wayland) or `xclip` (X11), and `xrandr` + `xprop`.
 
 ## Checks (run before each commit)
 
@@ -68,7 +70,7 @@ Linux needs Tkinter (`python3-tk`), a CJK font (`fonts-noto-cjk`) and `wl-clipbo
 ## Known limits
 
 - Tk does not rescale when a window moves to a monitor with another scale (scale is read at start).
-- Linux / Wayland: the mouse position is known only over junjisho windows (XWayland), so the popup can open at an
-  old position. No tray icon on Linux; GNOME on Wayland ignores Tk `iconify`, so the close button hides
+- Linux / Wayland: XWayland knows the mouse only over X11 windows. GNOME: the junjisho-pointer extension gives the
+  real position (logical coordinates x (X11 screen / stage) = X11 coordinates). Other desktops: old position. No tray icon on Linux; GNOME on Wayland ignores Tk `iconify`, so the close button hides
   (`withdraw`) and a second start opens the window through `jpdict_ipc`.
 - macOS: not supported (no hotkey, tray or autostart code).

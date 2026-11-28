@@ -117,6 +117,12 @@ class TestLinuxHelpers(unittest.TestCase):
         finally:
             jpdict_clip_linux.monitors = real
 
+    def test_logical_to_x11(self):
+        f = jpdict_clip_linux.logical_to_x11
+        self.assertEqual(f(156, 0, 1692, 1992, 3384, 3984), (312, 0))       # native scaling: x 2
+        self.assertEqual(f(100, 50, 1920, 1080, 1920, 1080), (100, 50))     # no scaling
+        self.assertEqual(f(100, 50, 1000, 1000, 2000, 3000), (100, 50))     # ratios differ: no scaling
+
     @unittest.skipIf(sys.platform == "win32", "Unix socket single instance is Linux only")
     def test_ipc_round_trip(self):
         import tempfile
