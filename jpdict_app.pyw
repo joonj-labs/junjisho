@@ -140,10 +140,23 @@ def system_dark():
         return False
 
 
+def linux_dpi(root):
+    """Linux: set Tk scaling from Xft.dpi (the desktop's text scale). Tk otherwise takes the DPI from the X screen
+    size in mm, which XWayland can report as 96 DPI on a HiDPI display (all text half size)."""
+    try:
+        out = subprocess.run(["xrdb", "-query"], capture_output=True, text=True, timeout=2).stdout
+    except (OSError, subprocess.SubprocessError):
+        return
+    m = re.search(r"^Xft\.dpi:\s*([\d.]+)", out, re.M)
+    if m and 48 <= float(m.group(1)) <= 480:
+        root.tk.call("tk", "scaling", float(m.group(1)) / 72.0)
+
+
 def pick_font(root):
     """Linux: first installed CJK font of LINUX_FONTS (Tk default font if none). Windows: keep Yu Gothic UI."""
     global FONT
     if not WIN:
+        linux_dpi(root)
         fams = set(tkfont.families(root))
         FONT = next((f for f in LINUX_FONTS if f in fams), "TkDefaultFont")
 
@@ -1418,6 +1431,24 @@ class App(tk.Tk):
         p.focus_force()
         self.popup_ms = (time.perf_counter() - t0) * 1000
         self.popup_xy = (x, y, pw, ph)
+        if not WIN:
+            self.after(150, lambda: self._popup_click_poll(p))
+
+    def _popup_click_poll(self, popup):
+        """Linux (GNOME extension): close the popup on a mouse click outside it. A click in a Wayland app does not
+        reach XWayland, so FocusOut alone is not enough. Polls 10 times per second while the popup is open."""
+        if self.popup is not popup or not self.alive:
+            return
+        st = clip.pointer_buttons()
+        if st is None:                       # no extension (other desktop / old version): FocusOut + Esc only
+            return
+        x, y, pressed = st
+        if pressed:
+            x0, y0 = popup.winfo_rootx(), popup.winfo_rooty()
+            if not (x0 <= x < x0 + popup.winfo_width() and y0 <= y < y0 + popup.winfo_height()):
+                self.close_popup()
+                return
+        self.after(100, lambda: self._popup_click_poll(popup))
 
     def _popup_focus_check(self):
         if self.popup and self.focus_get() is None:

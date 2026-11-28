@@ -1,7 +1,8 @@
 {
   "uuid": "junjisho-pointer@joonj-labs",
   "name": "junjisho pointer",
-  "description": "Gives the mouse position to junjisho over D-Bus, so the junjisho popup opens at the mouse on Wayland.",
+  "description": "Gives the mouse position and button state to junjisho over D-Bus: the junjisho popup opens at the mouse and closes on a click, on Wayland.",
+  "version": 2,
   "shell-version": ["45", "46", "47", "48", "49", "50"],
   "url": "https://github.com/joonj-labs/junjisho"
 }

@@ -142,6 +142,23 @@ def shell_pointer():
     return tuple(int(v) for v in m.groups()) if m else None
 
 
+_BTN_RE = re.compile(r"\((-?\d+), (-?\d+), (\d+), (\d+), (true|false)\)")
+
+
+def pointer_buttons():
+    """(x, y, pressed) in X11 coordinates from the junjisho-pointer extension (version 2+), or None.
+    pressed = a mouse button is down now, in any window (XWayland does not see clicks in Wayland apps)."""
+    root = _root()
+    if root is None or not os.environ.get("WAYLAND_DISPLAY") or not shutil.which("gdbus"):
+        return None
+    cmd = SHELL_POINTER[:-1] + ["org.joonjlabs.JunjishoPointer.GetPointerButtons"]
+    m = _BTN_RE.search(_run(cmd, timeout=0.5) or "")
+    if not m:
+        return None
+    x, y, sw, sh = (int(v) for v in m.groups()[:4])
+    return (*logical_to_x11(x, y, sw, sh, root.winfo_screenwidth(), root.winfo_screenheight()), m.group(5) == "true")
+
+
 def logical_to_x11(x, y, stage_w, stage_h, screen_w, screen_h):
     """XWayland (native scaling) uses 1 scale factor for all monitors: X11 = logical x (screen / stage)."""
     if stage_w <= 0 or stage_h <= 0:
