@@ -17,8 +17,8 @@ import time
 import tkinter
 
 GLOBAL_HOTKEY = False
-# suggested key for the desktop shortcut (same default as Windows); the app does not register it itself
-HOTKEY_CANDIDATES = ["Ctrl+Alt+D"]
+# suggested key for the desktop shortcut; the app does not register it itself
+HOTKEY_CANDIDATES = ["Ctrl+Shift+D"]   # Ubuntu GNOME uses Ctrl+Alt+D (show desktop)
 _MON_RE = re.compile(r"(\d+)/\d+x(\d+)/\d+\+(-?\d+)\+(-?\d+)")
 _mon_cache = (0.0, [])
 

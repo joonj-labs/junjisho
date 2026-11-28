@@ -12,7 +12,7 @@ Usage:   python jpdict_app.pyw  (Windows: pythonw or double-click)  |  --minimiz
          --selftest  (writes check/ log (+ window screenshots on Windows), exits; Windows: registers hotkeys while
          it runs: do not start junjisho at the same time)
          Linux only: --lookup-selection  (bind to a desktop keyboard shortcut: looks up the selected text),
-         --install-launcher  (app menu entry), --install-shortcut [KEY]  (GNOME keyboard shortcut, default Ctrl+Alt+D)
+         --install-launcher  (app menu entry), --install-shortcut [KEY]  (GNOME keyboard shortcut, default Ctrl+Shift+D)
 """
 import time
 

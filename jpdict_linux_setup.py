@@ -3,8 +3,8 @@
 Inputs:  this Python (sys.executable) + jpdict_app.pyw path; GNOME gsettings for the shortcut.
 Outputs: ~/.local/share/applications/junjisho.desktop (--install-launcher),
          ~/.config/autostart/junjisho.desktop (Settings > Start, via write_desktop_entry),
-         GNOME custom keybinding 'junjisho lookup' (--install-shortcut [KEY], default Ctrl+Alt+D).
-Usage:   python jpdict_app.pyw --install-launcher   |   python jpdict_app.pyw --install-shortcut Ctrl+Alt+D
+         GNOME custom keybinding 'junjisho lookup' (--install-shortcut [KEY], default Ctrl+Shift+D; Ubuntu uses Ctrl+Alt+D for show desktop).
+Usage:   python jpdict_app.pyw --install-launcher   |   python jpdict_app.pyw --install-shortcut Ctrl+Shift+D
 """
 import ast
 import os
@@ -33,7 +33,7 @@ def write_desktop_entry(path, *args, autostart=None):
     path = pathlib.Path(path)
     exec_line = " ".join(_exec_arg(a) for a in [sys.executable, str(APP), *args])
     lines = ["[Desktop Entry]", "Type=Application", "Name=junjisho", "Comment=Offline Japanese dictionary",
-             f"Exec={exec_line}", f"Icon={ICON}", "Terminal=false", "Categories=Office;Dictionary;Education;",
+             f"Exec={exec_line}", f"Icon={ICON}", "Terminal=false", "Categories=Office;Dictionary;",
              "StartupWMClass=junjisho"]
     if autostart if autostart is not None else "autostart" in path.parts:
         lines.append("X-GNOME-Autostart-enabled=true")
@@ -65,7 +65,7 @@ def _gs(*args):
     return r.stdout.strip()
 
 
-def install_gnome_shortcut(command, hotkey="Ctrl+Alt+D"):
+def install_gnome_shortcut(command, hotkey="Ctrl+Shift+D"):
     """Add or update the GNOME custom shortcut 'junjisho lookup'. Raise OSError / ValueError on failure."""
     binding = gnome_key(hotkey)
     cur = _gs("get", MEDIA_KEYS, "custom-keybindings")
@@ -84,7 +84,7 @@ def main(argv, command):
         print(f"App menu entry: {install_launcher()}")
     if "--install-shortcut" in argv:
         i = argv.index("--install-shortcut")
-        key = argv[i + 1] if i + 1 < len(argv) and not argv[i + 1].startswith("--") else "Ctrl+Alt+D"
+        key = argv[i + 1] if i + 1 < len(argv) and not argv[i + 1].startswith("--") else "Ctrl+Shift+D"
         if "GNOME" not in os.environ.get("XDG_CURRENT_DESKTOP", "").upper():
             print("This is not GNOME. Add a keyboard shortcut in your desktop settings with this command:\n"
                   f"  {command}")
@@ -95,6 +95,6 @@ def main(argv, command):
             print(f"The shortcut was not made: {ex}")
             return 1
         print(f"GNOME shortcut {b} runs: {command}\n"
-              "If the key does nothing, another shortcut uses it: run again with an other key, "
-              "for example --install-shortcut Ctrl+Shift+D.")
+              "If the key does nothing, another shortcut uses it: run again with another key, "
+              "for example --install-shortcut Ctrl+Alt+J.")
     return 0

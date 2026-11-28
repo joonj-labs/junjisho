@@ -57,9 +57,11 @@ runs the lookup command. Settings > Lookup shows the exact command and has a **C
 GNOME can do it in one step:
 
 ```bash
-python jpdict_app.pyw --install-shortcut Ctrl+Alt+D   # GNOME custom shortcut "junjisho lookup"
+python jpdict_app.pyw --install-shortcut Ctrl+Shift+D  # GNOME custom shortcut "junjisho lookup"
 python jpdict_app.pyw --install-launcher              # app menu entry with the junjisho icon
 ```
+
+Ubuntu uses Ctrl+Alt+D for "show desktop", so the Linux default is Ctrl+Shift+D. GNOME takes the key in all apps.
 
 Other desktops (KDE, Xfce, …): add a custom shortcut in the keyboard settings with the command from
 Settings > Lookup. If junjisho is not running, the command starts it without a window and shows the popup.
