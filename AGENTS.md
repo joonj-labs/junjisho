@@ -21,7 +21,7 @@ MeCab parser (fugashi + unidic-lite). Windows and Linux. No network at lookup ti
 | `jpdict_tray.py` | Windows tray icon (Shell_NotifyIcon, ctypes) + second-start message to the running copy. |
 | `jpdict_ipc.py` | Linux single instance + `--lookup-selection` messages (Unix socket in `$XDG_RUNTIME_DIR`). |
 | `jpdict_linux_setup.py` | Linux `.desktop` files (app menu, autostart), GNOME custom shortcut, GNOME extension link. |
-| `linux/gnome-extension/junjisho-pointer@joonj-labs/` | GNOME Shell extension: D-Bus `GetPointer` (mouse position + stage size) for the popup on Wayland. |
+| `linux/gnome-extension/junjisho-pointer@joonj-labs/` | GNOME Shell extension (v2): D-Bus `GetPointer` (mouse position + stage size) and `GetPointerButtons` (+ button down) for the popup on Wayland. GNOME loads changes only after a new login. |
 | `jpdict_icon.py` | Dev tool: render `assets/junjisho icon.svg` + UI icons to PNG / ICO (headless Chromium-type browser). |
 | `jpdict_appid.ps1` | Windows: write the taskbar app ID on `.lnk` files. |
 | `jpdict_bench.py`, `jpdict_verify_all.py` | Speed bench; all script checks → `check/verify_all_result.txt`. |
@@ -72,7 +72,11 @@ fonts), a CJK font (`fonts-noto-cjk`), `wl-clipboard` (Wayland) or `xclip` (X11)
 - Tk does not rescale when a window moves to a monitor with another scale (scale is read at start).
 - Linux fonts (Xft) take their size from `Xft.dpi` and ignore `tk scaling`: Text size multiplies the font points
   (`fsize`, `FONT_MULT`); `tk scaling` still sets window sizes and icons. On Windows `tk scaling` scales the fonts.
-- Linux / Wayland: XWayland knows the mouse only over X11 windows. GNOME: the junjisho-pointer extension gives the
-  real position (logical coordinates x (X11 screen / stage) = X11 coordinates). Other desktops: old position. No tray icon on Linux; GNOME on Wayland ignores Tk `iconify`, so the close button hides
-  (`withdraw`) and a second start opens the window through `jpdict_ipc`.
+- Linux / Wayland: XWayland knows the mouse and clicks only over X11 windows. GNOME: the junjisho-pointer extension
+  gives the real position (logical coordinates x (X11 screen / stage) = X11 coordinates, `clip.cursor_pos`), and
+  the app polls `GetPointerButtons` 10 times per second while a popup is open to close it on a click outside
+  (`_popup_click_poll`). Other desktops: old position; popup closes on focus loss or Esc.
+- Linux: no tray icon. GNOME on Wayland ignores Tk `iconify`, so the close button hides (`withdraw`) and a second
+  start opens the window through `jpdict_ipc`.
+- Linux Tk scaling comes from `Xft.dpi` (`linux_dpi`): XWayland can report 96 DPI on a HiDPI screen.
 - macOS: not supported (no hotkey, tray or autostart code).

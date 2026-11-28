@@ -63,7 +63,7 @@ GNOME can do it in one step:
 ```bash
 python jpdict_app.pyw --install-shortcut Ctrl+Shift+D  # GNOME custom shortcut "junjisho lookup"
 python jpdict_app.pyw --install-launcher              # app menu entry with the junjisho icon
-python jpdict_app.pyw --install-gnome-extension       # popup at the mouse on Wayland (log out + in once)
+python jpdict_app.pyw --install-gnome-extension       # popup at the mouse + click-to-close on Wayland (log out + in once)
 ```
 
 Ubuntu uses Ctrl+Alt+D for "show desktop", so the Linux default is Ctrl+Shift+D. GNOME takes the key in all apps.
@@ -74,9 +74,14 @@ Settings > Lookup. If junjisho is not running, the command starts it without a w
 On Linux, the close button hides the window and junjisho keeps running, so the shortcut is fast (about 0.1 s).
 To open the window again, start junjisho again (app menu or `python jpdict_app.pyw`). Settings > Quit ends it.
 
-Popup position on Wayland: junjisho runs on XWayland, which knows the mouse only over X11 windows. The small GNOME
-Shell extension in `linux/gnome-extension/` gives junjisho the real mouse position. Without it (other desktops),
-the popup can open at an old position: use the side window (Settings > Hotkey result) instead.
+Popup on Wayland: junjisho runs on XWayland, which sees the mouse and clicks only over X11 windows. The small
+GNOME Shell extension in `linux/gnome-extension/` gives junjisho the real mouse position and button state: the
+popup opens at the mouse and closes when you click anywhere outside it. GNOME loads a new or updated extension
+only after you log out and log in. Without the extension (other desktops), the popup can open at an old position
+and closes only with Esc: use the side window (Settings > Hotkey result) instead.
+
+Text size: on a high-density screen the text can look small. Use Settings > Window > Text size (100–175 %).
+It scales the text, the popup, the side window and the icons together.
 
 ## Use
 
