@@ -83,7 +83,8 @@ the popup can open at an old position: use the side window (Settings > Hotkey re
 - Select Japanese text in any app, then push the hotkey (Windows) or your shortcut (Linux).
 - Or type or paste text in the box, then push Enter. Type an English word to see Japanese words for it.
 - Click a word for its meanings, pitch, examples and kanji. Right-click a word to copy it.
-- Settings (gear icon): popup and side window, theme, start at sign-in, data check and update, About (credits).
+- Settings (gear icon): popup and side window, theme, text size (100–175 %), start at sign-in, data check and update,
+  About (credits).
 
 ## Update the dictionary data
 

@@ -70,6 +70,8 @@ fonts), a CJK font (`fonts-noto-cjk`), `wl-clipboard` (Wayland) or `xclip` (X11)
 ## Known limits
 
 - Tk does not rescale when a window moves to a monitor with another scale (scale is read at start).
+- Linux fonts (Xft) take their size from `Xft.dpi` and ignore `tk scaling`: Text size multiplies the font points
+  (`fsize`, `FONT_MULT`); `tk scaling` still sets window sizes and icons. On Windows `tk scaling` scales the fonts.
 - Linux / Wayland: XWayland knows the mouse only over X11 windows. GNOME: the junjisho-pointer extension gives the
   real position (logical coordinates x (X11 screen / stage) = X11 coordinates). Other desktops: old position. No tray icon on Linux; GNOME on Wayland ignores Tk `iconify`, so the close button hides
   (`withdraw`) and a second start opens the window through `jpdict_ipc`.

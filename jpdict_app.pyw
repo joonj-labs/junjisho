@@ -70,9 +70,11 @@ ICON_SIZES = [16, 20, 24, 32, 40, 48, 64, 96, 128, 192, 256]
 UI_SCALES = [1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 3.0]   # assets\ui PNGs from SVG (jpdict_icon.py)
 DEFAULTS = {"hotkey": clip.HOTKEY_CANDIDATES[0], "show_popup": True, "show_side": False, "side_front": False,
             "topmost": False, "geometry": None, "update_days": 30,
-            "theme": "system", "start_hidden": True, "check_update": True, "auto_update": False,
+            "theme": "system", "start_hidden": True, "check_update": True, "auto_update": False, "text_scale": 1.0,
             "close_hint": True}     # Linux: explain once that the close button hides the window
 THEME_MODES = {"system": "System", "light": "Light", "dark": "Dark"}
+TEXT_SCALES = [1.0, 1.25, 1.5, 1.75]     # Settings > Window > Text size (x desktop scale)
+FONT_MULT = 1.0     # Linux: Xft sizes fonts from Xft.dpi and ignores tk scaling, so Text size multiplies the points
 TITLE = "junjisho"
 MUTEX = "Local\\junjisho"
 if WIN:
@@ -152,6 +154,18 @@ def linux_dpi(root):
         root.tk.call("tk", "scaling", float(m.group(1)) / 72.0)
 
 
+def fsize(points):
+    """Font size in points x Text size (Linux; on Windows tk scaling already scales the fonts)."""
+    return max(1, round(points * FONT_MULT))
+
+
+def set_text_scale(root, base_scaling, v):
+    """Text size v: tk scaling (window sizes, icons; Windows fonts) + FONT_MULT (Linux Xft fonts)."""
+    global FONT_MULT
+    root.tk.call("tk", "scaling", base_scaling * v)
+    FONT_MULT = 1.0 if WIN else v
+
+
 def pick_font(root):
     """Linux: first installed CJK font of LINUX_FONTS (Tk default font if none). Windows: keep Yu Gothic UI."""
     global FONT
@@ -208,6 +222,8 @@ def load_settings():
         s["hotkey"] = DEFAULTS["hotkey"]
     if s["theme"] not in THEME_MODES:
         s["theme"] = DEFAULTS["theme"]
+    if s["text_scale"] not in TEXT_SCALES:
+        s["text_scale"] = DEFAULTS["text_scale"]
     return s
 
 
@@ -471,7 +487,7 @@ class OverlayBar(tk.Canvas):
 
 def draw_pitch(parent, reading, n, size=11, bg=None):
     """Canvas with the kana, a line over the high morae and a short down tick at the pitch drop."""
-    f = tkfont.Font(family=FONT, size=size)
+    f = tkfont.Font(family=FONT, size=fsize(size))
     pat = pitch_pattern(reading, n)
     pad, top = 2, 3
     em = abs(f.actual("size")) * parent.winfo_fpixels("1p")
@@ -507,6 +523,8 @@ class App(tk.Tk):
         pick_font(self)
         self.selftest = selftest
         self.s = load_settings()
+        self.base_scaling = float(self.tk.call("tk", "scaling"))        # desktop DPI / 72
+        set_text_scale(self, self.base_scaling, self.s["text_scale"])
         self.dark = self._want_dark()
         C.update(THEMES["dark" if self.dark else "light"])
         self.title(TITLE)
@@ -579,7 +597,7 @@ class App(tk.Tk):
 
     # ---------- layout ----------
     def _build_ui(self):
-        F = lambda size, bold=False: tkfont.Font(family=FONT, size=size, weight="bold" if bold else "normal")
+        F = lambda size, bold=False: tkfont.Font(family=FONT, size=fsize(size), weight="bold" if bold else "normal")
         self.f_word, self.f_norm, self.f_small, self.f_tiny = F(20, True), F(11), F(9), F(8)
         self.f_pop, self.f_pop_b = F(10), F(11, True)
         self.f_chip, self.f_chip_b, self.f_head = F(13), F(13, True), F(10, True)
@@ -773,6 +791,16 @@ class App(tk.Tk):
             p.pack(side="right", padx=(px(4), 0))
             p.set_selected(mode == self.s["theme"])
             self.theme_pills[mode] = p
+        r = tk.Frame(fr, bg=C["card"])
+        r.pack(fill="x", pady=px(4))
+        tk.Label(r, text="Text size", font=self.f_norm, fg=C["fg"], bg=C["card"]).pack(side="left")
+        self.size_pills = {}
+        for v in reversed(TEXT_SCALES):
+            p = Pill(r, f"{round(v * 100)}%", lambda v=v: self._set_text_scale(v), self.f_small, px, kind="seg",
+                     bg=C["card"])
+            p.pack(side="right", padx=(px(4), 0))
+            p.set_selected(v == self.s["text_scale"])
+            self.size_pills[v] = p
         box.put(fr)
         self.cards.append(box)
 
@@ -964,6 +992,20 @@ class App(tk.Tk):
             return
         self.dark = dark
         C.update(THEMES["dark" if dark else "light"])
+        self._rebuild()
+
+    def _set_text_scale(self, v):
+        """Settings > Window > Text size: all fonts, sizes and icons x v (on top of the desktop scale)."""
+        self.s["text_scale"] = v
+        self._save()
+        set_text_scale(self, self.base_scaling, v)
+        self.scale = self.winfo_fpixels("1p") * 0.75
+        self.icons.clear()
+        self._rebuild()
+        self._set_min_size()
+
+    def _rebuild(self):
+        """Make the window content again (colours and sizes are read when widgets are made); keep input + words."""
         self.close_popup()
         on_settings = self.page_settings.winfo_ismapped()
         text, words, sel, status = self.inp.get("1.0", "end-1c"), self.words, self.sel, self.status.cget("text")
@@ -1720,6 +1762,14 @@ def run_selftest():
     app._set_theme("light")
     pump()
     check(not app.dark and app.det.cget("bg") == THEMES["light"]["card"], "light theme again")
+    h1 = app.f_norm.metrics("linespace")
+    app._set_text_scale(1.5)
+    pump()
+    h2 = app.f_norm.metrics("linespace")
+    check(h2 > 1.3 * h1 and app.size_pills[1.5].selected and app.inp.get("1.0", "end-1c") == "天気の予報",
+          f"text size 150%: line height {h1} -> {h2} px, input kept")
+    app._set_text_scale(1.0)
+    pump()
     app.show_settings()
     app.go_home()
     pump(3)
