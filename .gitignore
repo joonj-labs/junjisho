@@ -1,0 +1,23 @@
+# Dictionary data: downloaded + built locally (python jpdict_fetch.py && python jpdict_build.py)
+data/
+
+# Check outputs (selftest log, screenshots, verify_all result)
+check/
+
+# Personal settings (written by the app on the first settings change)
+jpdict_settings.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Windows shortcuts
+*.lnk
+
+# Maintainer's local notes, logs and backups (not part of the project)
+HANDOFF.md
+PLAN.md
+PROGRESS.md
+setup/

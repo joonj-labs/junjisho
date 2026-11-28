@@ -1,0 +1,3 @@
+# Japanese parser (MeCab wrapper) + its dictionary. unidic-lite is a source package: pip builds it with setuptools.
+fugashi==1.5.2
+unidic-lite==1.0.8

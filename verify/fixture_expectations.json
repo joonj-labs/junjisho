@@ -1,0 +1,482 @@
+{
+ "generated_jst": "2026-11-05 12:17",
+ "checker": "result-verifier S16 (independent; raw files only, no db, no jpdict_*.py)",
+ "revised": "2026-11-28: fixture words 天気 + 研究生活 (and pitch 研究 / 生活) regenerated from the same raw files with the same method (independent script, no db, no jpdict_*.py)",
+ "sources": [
+  "data/raw/JMdict_e.gz",
+  "data/raw/kanjidic2.xml.gz",
+  "data/raw/accents.txt"
+ ],
+ "method": {
+  "exact": "string == any JMdict <keb>",
+  "segments": "greedy longest-left match over set of all JMdict <keb>; no match at position -> 1-char segment (is_keb false)",
+  "readings": "<reb> of the entry that apply to this keb (re_nokanji excluded, re_restr applied), file order",
+  "first_gloss": "first <gloss> of first <sense>",
+  "pos_sense1": "entity short codes of first <sense>",
+  "pitch": "accents.txt rows with NFKC(word) == text, [reading, accent] (reading empty in raw for kana-only words)"
+ },
+ "words": {
+  "食べさせられた": {
+   "exact_keb": false,
+   "segments": [
+    "食",
+    "べ",
+    "さ",
+    "せ",
+    "ら",
+    "れ",
+    "た"
+   ],
+   "segment_info": [
+    {
+     "text": "食",
+     "is_keb": true,
+     "entries": [
+      {
+       "seq": 1956480,
+       "readings": [
+        "しょく",
+        "じき",
+        "し"
+       ],
+       "first_gloss": "food",
+       "pos_sense1": [
+        "n"
+       ]
+      },
+      {
+       "seq": 2837078,
+       "readings": [
+        "しょく"
+       ],
+       "first_gloss": "eclipse (solar, lunar, etc.)",
+       "pos_sense1": [
+        "n"
+       ]
+      }
+     ],
+     "pitch_accents_txt": [
+      [
+       "しょく",
+       "0,1"
+      ]
+     ]
+    },
+    {
+     "text": "べ",
+     "is_keb": false,
+     "entries": [],
+     "pitch_accents_txt": []
+    },
+    {
+     "text": "さ",
+     "is_keb": false,
+     "entries": [],
+     "pitch_accents_txt": [
+      [
+       "",
+       "1"
+      ]
+     ]
+    },
+    {
+     "text": "せ",
+     "is_keb": false,
+     "entries": [],
+     "pitch_accents_txt": []
+    },
+    {
+     "text": "ら",
+     "is_keb": false,
+     "entries": [],
+     "pitch_accents_txt": []
+    },
+    {
+     "text": "れ",
+     "is_keb": false,
+     "entries": [],
+     "pitch_accents_txt": []
+    },
+    {
+     "text": "た",
+     "is_keb": false,
+     "entries": [],
+     "pitch_accents_txt": []
+    }
+   ],
+   "lemma_expectation": {
+    "dictionary_form": "食べる",
+    "reading": "たべる",
+    "keb_exists": true,
+    "reading_in_raw": true,
+    "entry": {
+     "text": "食べる",
+     "is_keb": true,
+     "entries": [
+      {
+       "seq": 1358280,
+       "readings": [
+        "たべる"
+       ],
+       "first_gloss": "to eat",
+       "pos_sense1": [
+        "v1",
+        "vt"
+       ]
+      }
+     ],
+     "pitch_accents_txt": [
+      [
+       "たべる",
+       "2"
+      ]
+     ]
+    },
+    "note": "lemma from morphological parser (fugashi), not from keb greedy; greedy keb segments shown for reference only"
+   }
+  },
+  "天気": {
+   "exact_keb": true,
+   "entry": {
+    "text": "天気",
+    "is_keb": true,
+    "entries": [
+     {
+      "seq": 1438690,
+      "readings": [
+       "てんき"
+      ],
+      "first_gloss": "weather",
+      "pos_sense1": [
+       "n"
+      ]
+     }
+    ],
+    "pitch_accents_txt": [
+     [
+      "てんき",
+      "1"
+     ]
+    ]
+   },
+   "segments": [
+    "天気"
+   ]
+  },
+  "研究生活": {
+   "exact_keb": false,
+   "segments": [
+    "研究生",
+    "活"
+   ],
+   "segment_info": [
+    {
+     "text": "研究生",
+     "is_keb": true,
+     "entries": [
+      {
+       "seq": 1258600,
+       "readings": [
+        "けんきゅうせい"
+       ],
+       "first_gloss": "research student",
+       "pos_sense1": [
+        "n"
+       ]
+      }
+     ],
+     "pitch_accents_txt": [
+      [
+       "けんきゅうせい",
+       "3"
+      ]
+     ]
+    },
+    {
+     "text": "活",
+     "is_keb": true,
+     "entries": [
+      {
+       "seq": 2078050,
+       "readings": [
+        "かつ"
+       ],
+       "first_gloss": "living",
+       "pos_sense1": [
+        "n"
+       ]
+      }
+     ],
+     "pitch_accents_txt": [
+      [
+       "かつ",
+       "1"
+      ]
+     ]
+    }
+   ]
+  },
+  "量子化学的": {
+   "exact_keb": false,
+   "segments": [
+    "量子化学",
+    "的"
+   ],
+   "segment_info": [
+    {
+     "text": "量子化学",
+     "is_keb": true,
+     "entries": [
+      {
+       "seq": 2224030,
+       "readings": [
+        "りょうしかがく"
+       ],
+       "first_gloss": "quantum chemistry",
+       "pos_sense1": [
+        "n"
+       ]
+      }
+     ],
+     "pitch_accents_txt": [
+      [
+       "りょうしかがく",
+       "4"
+      ]
+     ]
+    },
+    {
+     "text": "的",
+     "is_keb": true,
+     "entries": [
+      {
+       "seq": 1437260,
+       "readings": [
+        "てき"
+       ],
+       "first_gloss": "-ical",
+       "pos_sense1": [
+        "suf",
+        "adj-na"
+       ]
+      },
+      {
+       "seq": 1437270,
+       "readings": [
+        "まと"
+       ],
+       "first_gloss": "mark",
+       "pos_sense1": [
+        "n"
+       ]
+      }
+     ],
+     "pitch_accents_txt": [
+      [
+       "てき",
+       "0"
+      ],
+      [
+       "まと",
+       "0"
+      ]
+     ]
+    }
+   ]
+  },
+  "鬱": {
+   "exact_keb": true,
+   "entry": {
+    "text": "鬱",
+    "is_keb": true,
+    "entries": [
+     {
+      "seq": 2036080,
+      "readings": [
+       "うつ"
+      ],
+      "first_gloss": "depression",
+      "pos_sense1": [
+       "n"
+      ]
+     }
+    ],
+    "pitch_accents_txt": [
+     [
+      "うつ",
+      "1"
+     ]
+    ]
+   },
+   "segments": [
+    "鬱"
+   ],
+   "kanjidic2": {
+    "literal": "鬱",
+    "on": [
+     "ウツ"
+    ],
+    "kun": [
+     "うっ.する",
+     "ふさ.ぐ",
+     "しげ.る"
+    ],
+    "meanings": [
+     "gloom",
+     "depression",
+     "melancholy",
+     "luxuriant"
+    ]
+   }
+  }
+ },
+ "no_match": {
+  "醗酵槽": {
+   "keb_substrings_ge2": [
+    "醗酵"
+   ],
+   "is_valid_no_match": false,
+   "greedy_segments": [
+    "醗酵",
+    "槽"
+   ],
+   "kanjidic2_each_char": {
+    "醗": true,
+    "酵": true,
+    "槽": true
+   }
+  }
+ },
+ "pitch_check": {
+  "天気": [
+   [
+    "てんき",
+    "1"
+   ]
+  ],
+  "食べる": [
+   [
+    "たべる",
+    "2"
+   ]
+  ],
+  "研究": [
+   [
+    "けんきゅう",
+    "0"
+   ]
+  ],
+  "生活": [
+   [
+    "せいかつ",
+    "0"
+   ]
+  ]
+ },
+ "no_match_replacement_candidates": {
+  "rule": "2-3 kanji, each in KANJIDIC2, no >=2-char substring is a JMdict keb (also none in accents.txt words)",
+  "proposed": [
+   "槽鬱池",
+   "鬱槽"
+  ],
+  "details": {
+   "槽鬱池": {
+    "keb_substrings_ge2": [],
+    "single_char_kebs": [
+     "槽",
+     "鬱",
+     "池"
+    ],
+    "kanjidic2": [
+     {
+      "literal": "槽",
+      "on": [
+       "ソウ"
+      ],
+      "kun": [
+       "ふね"
+      ],
+      "meanings": [
+       "vat",
+       "tub",
+       "tank"
+      ]
+     },
+     {
+      "literal": "鬱",
+      "on": [
+       "ウツ"
+      ],
+      "kun": [
+       "うっ.する",
+       "ふさ.ぐ",
+       "しげ.る"
+      ],
+      "meanings": [
+       "gloom",
+       "depression",
+       "melancholy",
+       "luxuriant"
+      ]
+     },
+     {
+      "literal": "池",
+      "on": [
+       "チ"
+      ],
+      "kun": [
+       "いけ"
+      ],
+      "meanings": [
+       "pond",
+       "cistern",
+       "pool",
+       "reservoir"
+      ]
+     }
+    ]
+   },
+   "鬱槽": {
+    "keb_substrings_ge2": [],
+    "single_char_kebs": [
+     "鬱",
+     "槽"
+    ],
+    "kanjidic2": [
+     {
+      "literal": "鬱",
+      "on": [
+       "ウツ"
+      ],
+      "kun": [
+       "うっ.する",
+       "ふさ.ぐ",
+       "しげ.る"
+      ],
+      "meanings": [
+       "gloom",
+       "depression",
+       "melancholy",
+       "luxuriant"
+      ]
+     },
+     {
+      "literal": "槽",
+      "on": [
+       "ソウ"
+      ],
+      "kun": [
+       "ふね"
+      ],
+      "meanings": [
+       "vat",
+       "tub",
+       "tank"
+      ]
+     }
+    ]
+   }
+  },
+  "n_valid_from_pool": 3456
+ }
+}
